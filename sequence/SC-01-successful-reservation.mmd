@@ -1,0 +1,40 @@
+sequenceDiagram
+    actor C as CUSTOMER
+    participant UI as ReservationUI
+    participant S as ReservationService
+    participant SR as StockRepository
+    participant PR as ProductRepository
+    participant RR as ReservationRepository
+
+    C->>UI: reserve(productId, pickupPointId, quantity)
+    activate UI
+    UI->>S: createReservation(customerId, productId, pickupPointId, quantity)
+    activate S
+    S->>SR: getStockQuantity(productId, pickupPointId)
+    activate SR
+    SR-->>S: STOCK.quantity
+    deactivate SR
+    alt STOCK.quantity ≥ quantity
+        S->>PR: getPrice(productId)
+        activate PR
+        PR-->>S: PRODUCT.price
+        deactivate PR
+        S->>RR: saveReservation(customerId, pickupPointId, status = accepted, expires_at = created_at + 5 діб)
+        activate RR
+        RR-->>S: reservationId
+        deactivate RR
+        S->>RR: saveReservationItem(reservationId, productId, quantity, unit_price = PRODUCT.price)
+        activate RR
+        RR-->>S: ok
+        deactivate RR
+        S->>SR: decreaseStockQuantity(productId, pickupPointId, quantity)
+        activate SR
+        SR-->>S: ok
+        deactivate SR
+        S-->>UI: reservationCreated(reservationId)
+        UI-->>C: бронь створено
+    else інакше
+        Note over S,UI: відхилення — див. SC-02, SC-03
+    end
+    deactivate S
+    deactivate UI

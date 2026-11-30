@@ -1,0 +1,22 @@
+sequenceDiagram
+    actor C as CUSTOMER
+    participant UI as ReservationUI
+    participant S as ReservationService
+    participant SR as StockRepository
+
+    C->>UI: reserve(productId, pickupPointId, quantity)
+    activate UI
+    UI->>S: createReservation(customerId, productId, pickupPointId, quantity)
+    activate S
+    S->>SR: getStockQuantity(productId, pickupPointId)
+    activate SR
+    SR-->>S: STOCK.quantity
+    deactivate SR
+    alt STOCK.quantity = 0
+        S-->>UI: reservationRejected(OUT_OF_STOCK)
+        UI-->>C: «Товар відсутній на точці видачі»
+    else STOCK.quantity > 0
+        Note over S,UI: продовження — див. SC-01 або SC-03
+    end
+    deactivate S
+    deactivate UI
