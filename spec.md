@@ -4,7 +4,7 @@
 Вимоги та сценарії (Lab 2): https://github.com/tyshonka2/shop-requirements/pull/1
 
 ## Намір
-Специфікація описує внутрішню взаємодію системи бронювання товарів під час виконання прецеденту UC-02 «Забронювати товар», його учасників і кроки кожного можливого сценарію. Модель даних с першої лабораторної, вимоги та сценарії з другої лабораторної.
+Специфікація описує внутрішню взаємодію системи бронювання товарів під час виконання прецеденту UC-02 «Забронювати товар», його учасників і кроки кожного можливого сценарію. Модель даних з першої лабораторної, вимоги та сценарії з другої лабораторної.
 
 ## Прецедент і сценарії
 UC-02 «Забронювати товар»:
@@ -15,11 +15,11 @@ UC-02 «Забронювати товар»:
 
 ## Учасники
 - **CUSTOMER** - актор, ініціює бронювання 
-- **ReservationUI** — веб-інтерфейс, приймає клієнта, показує результат.
+- **ReservationUI** — веб-інтерфейс, приймає дії клієнта, показує результат.
 - **ReservationService** — логіка бронювання, перевіряє товар,
   створює бронь.
 - **ReservationRepository** - доступ до даних броні та кількості заброньованого товару (сутність `RESERVATION` і `RESERVATION_ITEM`)
-- **ProductRerository** - доступ до даних про ціну в момент бронювання (сутність `PRODUCT`)
+- **ProductRepository** - доступ до даних про ціну в момент бронювання (сутність `PRODUCT`)
 - **StockRepository** - доступ до даних про залишок товару на точці (сутність `STOCK`)
 
 ## Кроки сценаріїв
@@ -28,7 +28,7 @@ UC-02 «Забронювати товар»:
 2. **ReservationUI** надсилає запит на бронювання до **ReservationService**.
 3. **ReservationService** запитує залишок у **StockRepository** й отримує `STOCK.quantity` >= запитаної кількості.
 4. ReservationService запитує ціну товару в ProductRepository й отримує `PRODUCT.price`.
-5. **ReservationService** створює бронь зі статусом `accepted`,`expires_at` = `created_at` + 5 діб, прив'язану до клієнту (`CUSTOMER`) і точки видачі (`PICKUP_POINT`), зберігає її через **ReservationRepository** й отримує id броні.
+5. **ReservationService** створює бронь зі статусом `accepted`,`expires_at` = `created_at` + 5 діб, прив'язану до клієнта (`CUSTOMER`) і точки видачі (`PICKUP_POINT`), зберігає її через **ReservationRepository** й отримує id броні.
 6. **ReservationService** створює позицію броні (`RESERVATION_ITEM`) з `quantity` = запитаній кількості та `unit_price` = `PRODUCT.price`,прив'язану до id броні, і зберігає її через **ReservationRepository**.
 7. **ReservationService** дає команду **StockRepository** зменшити `STOCK.quantity` на `RESERVATION_ITEM.quantity`.
 8. **ReservationService** повертає до **ReservationUI** підтвердження створення броні.
@@ -55,12 +55,6 @@ UC-02 «Забронювати товар»:
 ### SC-04 Бронювання лише доступної кількості товару, замість бажаної
 
 0. Передумова: клієнт обирає кількість товару, яка не доступна на точці видачі, після відхилення броні(SC-03) обирає доступну кількість товару
-1. **CUSTOMER** обирає товар, точку видачі й доступну кількість і натискає «Забронювати».
-2. **ReservationUI** надсилає запит на бронювання до **ReservationService**.
-3. **ReservationService** запитує залишок у **StockRepository** й отримує `STOCK.quantity` >= запитаної кількості.
-4. ReservationService запитує ціну товару в ProductRepository й отримує `PRODUCT.price`.
-5. **ReservationService** створює бронь зі статусом `accepted`,`expires_at` = `created_at` + 5 діб, прив'язану до клієнту (`CUSTOMER`) і точки видачі (`PICKUP_POINT`), зберігає її через **ReservationRepository** й отримує id броні.
-6. **ReservationService** створює позицію броні (`RESERVATION_ITEM`) з `quantity` = запитаній кількості та `unit_price` = `PRODUCT.price`,прив'язану до id броні, і зберігає її через **ReservationRepository**.
-7. **ReservationService** дає команду **StockRepository** зменшити `STOCK.quantity` на `RESERVATION_ITEM.quantity`.
-8. **ReservationService** повертає до **ReservationUI** підтвердження створення броні.
-9. **ReservationUI** показує клієнту, що бронь створено.
+1. **CUSTOMER** обирає товар, точку видачі й доступну кількість=`STOCK.quantity` і натискає «Забронювати».
+
+2–9. Як у SC-01; після кроку 7 `STOCK.quantity` = 0.
