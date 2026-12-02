@@ -62,4 +62,29 @@
 
 
 ## 4. Учасники ↔ модель даних (Lab 1)
-(заповню в кінці)
+## 4. Звірка з моделлю даних (Lab 1) і сценаріями (Lab 2)
+
+### Учасники ↔ ER-модель
+| Учасник | Сутність Lab 1 | Збігається? | Примітка |
+|---|---|---|---|
+| CUSTOMER (актор) | `CUSTOMER` | ✅ | ідентифікується `customerId` із сесії |
+| ReservationUI | — | ✅ | інтерфейс, даних не зберігає |
+| ReservationService | — | ✅ | логіка, даних не зберігає |
+| ReservationRepository | `RESERVATION`, `RESERVATION_ITEM` | ✅ | |
+| ProductRepository | `PRODUCT` | ✅ | |
+| StockRepository | `STOCK` | ✅ | |
+| — | `PICKUP_POINT` | ✅ | окремий репозиторій не потрібен: в UC-02 всі атрибути точки, вимагається лише айді |
+| — | `EMPLOYEE` | ✅ | не бере участі в UC-02 |
+
+### Поля на діаграмах ↔ ER-модель
+`STOCK.quantity`, `PRODUCT.price`, `RESERVATION.status / created_at /
+expires_at`, `RESERVATION_ITEM.quantity / unit_price` — усі є в моделі
+Lab 1. ✅
+
+### Кроки ↔ сценарії Gherkin (Lab 2)
+| Сценарій | Збігається? | Примітка |
+|---|---|---|
+| SC-01 | ✅ | |
+| SC-02 | ✅ | після виправлення #2 (результат відмови) |
+| SC-03 | ✅ | після виправлень #2, #3 |
+| SC-04 | ✅ | після виправлення #3 (клієнт знає доступну кількість) |
