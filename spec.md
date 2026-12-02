@@ -23,33 +23,44 @@ UC-02 «Забронювати товар»:
 - **StockRepository** - доступ до даних про залишок товару на точці (сутність `STOCK`)
 
 ## Кроки сценаріїв
+
+**ПРАВИЛА:**
+- Передумова для всіх сценаріїв: вхід у систему(UC-01). `customerID` отримується з сесії входу.
+- Бронь може мати декілька товарів. Якщо немає в наявності одного з обраних - відміняється вся бронь, а в повідомленні вказано якого товару не вистачає і скільки цього товару доступно 
+- Перевірка залишку, збереження броні, позицій та зменшення залишку - одна транзакція. При помилці відкат - бронь не зберігається, залишок не змінюється. 
+
 ### SC-01 Успішне бронювання
-1. **CUSTOMER** обирає товар, точку видачі й кількість і натискає «Забронювати».
+1. **CUSTOMER** обирає товари, точку видачі й кількість і натискає «Забронювати».
 2. **ReservationUI** надсилає запит на бронювання до **ReservationService**.
-3. **ReservationService** запитує залишок у **StockRepository** й отримує `STOCK.quantity` >= запитаної кількості.
-4. ReservationService запитує ціну товару в ProductRepository й отримує `PRODUCT.price`.
-5. **ReservationService** створює бронь зі статусом `accepted`, `created_at` = поточний час`expires_at` = `created_at` + 5 діб, прив'язану до клієнта (`CUSTOMER`) і точки видачі (`PICKUP_POINT`), зберігає її через **ReservationRepository** й отримує id броні.
-6. **ReservationService** створює позицію броні (`RESERVATION_ITEM`) з `quantity` = запитаній кількості та `unit_price` = `PRODUCT.price`,прив'язану до id броні, і зберігає її через **ReservationRepository**.
+
+*Кроки 3-7 в одній транзакції(див. **ПРАВИЛА**)*
+
+3. **ReservationService** запитує залишок кожного товару у **StockRepository** й отримує `STOCK.quantity` >= запитаної кількості.
+4. ReservationService запитує ціну товарів в ProductRepository й отримує `PRODUCT.price`.
+5. **ReservationService** створює бронь для кожного товару зі статусом `accepted`, `created_at` = поточний час, `expires_at` = `created_at` + 5 діб, прив'язану до клієнта (`CUSTOMER`) і точки видачі (`PICKUP_POINT`), зберігає її через **ReservationRepository** й отримує id броні.
+6. **ReservationService** створює позицію броні для кожного товару (`RESERVATION_ITEM`) з `quantity` = запитаній кількості та `unit_price` = `PRODUCT.price`,прив'язану до id броні, і зберігає її через **ReservationRepository**.
 7. **ReservationService** дає команду **StockRepository** зменшити `STOCK.quantity` на `RESERVATION_ITEM.quantity`.
 8. **ReservationService** повертає до **ReservationUI** підтвердження створення броні.
 9. **ReservationUI** показує клієнту, що бронь створено.
 
 
 ### SC-02 Відсутній товар на обраній точці видачі
-1. **CUSTOMER** обирає товар, точку видачі й кількість і натискає «Забронювати».
+1. **CUSTOMER** обирає товари, точку видачі й кількість і натискає «Забронювати».
 2. **ReservationUI** надсилає запит на бронювання до **ReservationService**.
-3. **ReservationService** запитує залишок у **StockRepository** й отримує `STOCK.quantity` = 0.
-4. **ReservationService** відхиляє створення броні та повертає відхилення до **ReservationUI**
+3. **ReservationService** запитує залишок для кожного товару у **StockRepository**, доки не знайде недоступний й отримує `STOCK.quantity` = 0.
+4. **ReservationService** відхиляє створення броні та повертає відхилення із назвою товару та зазначенням, якого товару немає до **ReservationUI**
 5. **ReservationUI** показує повідомлення "Товар відсутній на точці видачі"
+
 **Результат:** `RESERVATION` і `RESERVATION_ITEM` не створюються, `STOCK.quantity` не змінюється.
 
 
 ### SC-03 Відсутня бажана кількість товару на обраній точці видачі
 1. **CUSTOMER** обирає товар, точку видачі й кількість і натискає «Забронювати».
 2. **ReservationUI** надсилає запит на бронювання до **ReservationService**.
-3. **ReservationService** запитує залишок у **StockRepository** й отримує 0 <`STOCK.quantity`< бажана кількість .
+3. **ReservationService** запитує залишок кожного товару у **StockRepository**, поки не знайде недоступний й отримує 0 <`STOCK.quantity`< бажана кількість .
 4. **ReservationService** відхиляє створення броні та повертає до **ReservationUI** відхилення із зазначенням, якого товару бракує і скільки доступно (`STOCK.quantity`).
 5. **ReservationUI** показує повідомлення "Товар в даній кількості не доступний на обраній точці видачі" і доступну кількість.
+
 **Результат:** `RESERVATION` і `RESERVATION_ITEM` не створюються, `STOCK.quantity` не змінюється.
 
 
