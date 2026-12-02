@@ -19,7 +19,7 @@ sequenceDiagram
         activate PR
         PR-->>S: PRODUCT.price
         deactivate PR
-        S->>RR: saveReservation(customerId, pickupPointId, status = accepted, expires_at = created_at + 5 діб)
+        S->>RR: saveReservation(customerId, pickupPointId, status = accepted, created_at = now, expires_at = created_at + 5 діб)
         activate RR
         RR-->>S: reservationId
         deactivate RR
