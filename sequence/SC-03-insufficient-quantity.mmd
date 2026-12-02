@@ -13,8 +13,8 @@ sequenceDiagram
     SR-->>S: STOCK.quantity
     deactivate SR
     alt 0 < STOCK.quantity < quantity
-        S-->>UI: reservationRejected(INSUFFICIENT_QUANTITY)
-        UI-->>C: «Товар в даній кількості не доступний на обраній точці видачі»
+        S-->>UI: reservationRejected(INSUFFICIENT_QUANTITY, productId, available = STOCK.quantity)
+        UI-->>C: «Товар в даній кількості не доступний на обраній точці видачі. Доступно: N шт.»
         Note over S,UI: бронь не створюється, STOCK.quantity без змін
     else інакше
         Note over S,UI: продовження — див. SC-01 або SC-02
