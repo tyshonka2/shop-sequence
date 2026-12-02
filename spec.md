@@ -28,7 +28,7 @@ UC-02 «Забронювати товар»:
 2. **ReservationUI** надсилає запит на бронювання до **ReservationService**.
 3. **ReservationService** запитує залишок у **StockRepository** й отримує `STOCK.quantity` >= запитаної кількості.
 4. ReservationService запитує ціну товару в ProductRepository й отримує `PRODUCT.price`.
-5. **ReservationService** створює бронь зі статусом `accepted`,`expires_at` = `created_at` + 5 діб, прив'язану до клієнта (`CUSTOMER`) і точки видачі (`PICKUP_POINT`), зберігає її через **ReservationRepository** й отримує id броні.
+5. **ReservationService** створює бронь зі статусом `accepted`, `created_at` = поточний час`expires_at` = `created_at` + 5 діб, прив'язану до клієнта (`CUSTOMER`) і точки видачі (`PICKUP_POINT`), зберігає її через **ReservationRepository** й отримує id броні.
 6. **ReservationService** створює позицію броні (`RESERVATION_ITEM`) з `quantity` = запитаній кількості та `unit_price` = `PRODUCT.price`,прив'язану до id броні, і зберігає її через **ReservationRepository**.
 7. **ReservationService** дає команду **StockRepository** зменшити `STOCK.quantity` на `RESERVATION_ITEM.quantity`.
 8. **ReservationService** повертає до **ReservationUI** підтвердження створення броні.
