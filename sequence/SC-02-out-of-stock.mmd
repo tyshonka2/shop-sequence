@@ -4,17 +4,20 @@ sequenceDiagram
     participant S as ReservationService
     participant SR as StockRepository
 
-    C->>UI: reserve(productId, pickupPointId, quantity)
+    Note over C,UI: Передумова: клієнт увійшов (UC-01), customerId — із сесії
+    C->>UI: reserve(items[productId, quantity], pickupPointId)
     activate UI
-    UI->>S: createReservation(customerId, productId, pickupPointId, quantity)
+    UI->>S: createReservation(customerId, pickupPointId, items)
     activate S
-    S->>SR: getStockQuantity(productId, pickupPointId)
-    activate SR
-    SR-->>S: STOCK.quantity
-    deactivate SR
-    alt STOCK.quantity = 0
-        S-->>UI: reservationRejected(OUT_OF_STOCK)
-        UI-->>C: «Товар відсутній на точці видачі»
+    loop для кожного товару, доки не знайдено недоступний
+        S->>SR: getStockQuantity(productId, pickupPointId)
+        activate SR
+        SR-->>S: STOCK.quantity
+        deactivate SR
+    end
+    alt STOCK.quantity = 0 для одного з товарів
+        S-->>UI: reservationRejected(OUT_OF_STOCK, productId)
+        UI-->>C: «Товар відсутній на точці видачі: <назва товару>»
         Note over S,UI: бронь не створюється, STOCK.quantity без змін
     else STOCK.quantity > 0
         Note over S,UI: продовження — див. SC-01 або SC-03

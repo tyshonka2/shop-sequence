@@ -6,36 +6,49 @@ sequenceDiagram
     participant PR as ProductRepository
     participant RR as ReservationRepository
 
+    Note over C,UI: Передумова: клієнт увійшов (UC-01), customerId — із сесії
     Note over C,UI: Передумова: бронювання бажаної кількості відхилено (SC-03)
-    C->>UI: reserve(productId, pickupPointId, quantity = STOCK.quantity)
+    C->>UI: reserve(items[productId, quantity = доступна кількість], pickupPointId)
     activate UI
-    UI->>S: createReservation(customerId, productId, pickupPointId, quantity)
+    UI->>S: createReservation(customerId, pickupPointId, items)
     activate S
-    S->>SR: getStockQuantity(productId, pickupPointId)
-    activate SR
-    SR-->>S: STOCK.quantity
-    deactivate SR
-    alt STOCK.quantity ≥ quantity
-        S->>PR: getPrice(productId)
-        activate PR
-        PR-->>S: PRODUCT.price
-        deactivate PR
-       S->>RR: saveReservation(customerId, pickupPointId, status = accepted, created_at = now, expires_at = created_at + 5 діб)
-        activate RR
-        RR-->>S: reservationId
-        deactivate RR
-        S->>RR: saveReservationItem(reservationId, productId, quantity, unit_price = PRODUCT.price)
-        activate RR
-        RR-->>S: ok
-        deactivate RR
-        S->>SR: decreaseStockQuantity(productId, pickupPointId, quantity)
-        activate SR
-        SR-->>S: ok (STOCK.quantity = 0)
-        deactivate SR
-        S-->>UI: reservationCreated(reservationId)
-        UI-->>C: бронь створено
-    else інакше
-        Note over S,UI: відхилення — див. SC-02, SC-03
+    critical транзакція
+        loop для кожного товару
+            S->>SR: getStockQuantity(productId, pickupPointId)
+            activate SR
+            SR-->>S: STOCK.quantity
+            deactivate SR
+        end
+        alt усі товари: STOCK.quantity ≥ quantity
+            loop для кожного товару
+                S->>PR: getPrice(productId)
+                activate PR
+                PR-->>S: PRODUCT.price
+                deactivate PR
+            end
+            S->>RR: saveReservation(customerId, pickupPointId, status = accepted, created_at = now, expires_at = created_at + 5 діб)
+            activate RR
+            RR-->>S: reservationId
+            deactivate RR
+            loop для кожного товару
+                S->>RR: saveReservationItem(reservationId, productId, quantity, unit_price = PRODUCT.price)
+                activate RR
+                RR-->>S: ok
+                deactivate RR
+                S->>SR: decreaseStockQuantity(productId, pickupPointId, quantity)
+                activate SR
+                SR-->>S: ok (STOCK.quantity = 0)
+                deactivate SR
+            end
+            S-->>UI: reservationCreated(reservationId)
+            UI-->>C: бронь створено
+        else інакше
+            Note over S,UI: відхилення — див. SC-02, SC-03
+        end
+    option помилка під час транзакції
+        Note over S,RR: відкат: бронь не зберігається, STOCK.quantity не змінюється
+        S-->>UI: reservationFailed()
+        UI-->>C: помилка бронювання
     end
     deactivate S
     deactivate UI
