@@ -15,6 +15,7 @@ sequenceDiagram
     alt 0 < STOCK.quantity < quantity
         S-->>UI: reservationRejected(INSUFFICIENT_QUANTITY)
         UI-->>C: «Товар в даній кількості не доступний на обраній точці видачі»
+        Note over S,UI: бронь не створюється, STOCK.quantity без змін
     else інакше
         Note over S,UI: продовження — див. SC-01 або SC-02
     end
