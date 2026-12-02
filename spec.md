@@ -41,6 +41,7 @@ UC-02 «Забронювати товар»:
 3. **ReservationService** запитує залишок у **StockRepository** й отримує `STOCK.quantity` = 0.
 4. **ReservationService** відхиляє створення броні та повертає відхилення до **ReservationUI**
 5. **ReservationUI** показує повідомлення "Товар відсутній на точці видачі"
+**Результат:** `RESERVATION` і `RESERVATION_ITEM` не створюються, `STOCK.quantity` не змінюється.
 
 
 ### SC-03 Відсутня бажана кількість товару на обраній точці видачі
@@ -49,6 +50,7 @@ UC-02 «Забронювати товар»:
 3. **ReservationService** запитує залишок у **StockRepository** й отримує 0 <`STOCK.quantity`< бажана кількість .
 4. **ReservationService** відхиляє створення броні та повертає відхилення до **ReservationUI**
 5. **ReservationUI** показує повідомлення "Товар в даній кількості не доступний на обраній точці видачі"
+**Результат:** `RESERVATION` і `RESERVATION_ITEM` не створюються, `STOCK.quantity` не змінюється.
 
 
 
